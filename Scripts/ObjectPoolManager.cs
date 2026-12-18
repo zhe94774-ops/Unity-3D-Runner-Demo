@@ -1,46 +1,43 @@
+using System.Collections;
 using System.Collections.Generic;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
-public class ObjectPoolManager : MonoBehaviour
+public class ScoreManager : MonoBehaviour
 {
-    public static ObjectPoolManager Instance;
-    public GameObject[] prefab;
-    public int poolSize = 20; 
-    private Queue<GameObject> pool = new Queue<GameObject>();
-
+    public static ScoreManager Instance;
+    [HideInInspector] public int coinScore = 0;
+    [HideInInspector] public int score = 0;
+    public GameObject gameOverPanel;
+    public Text finalScoreText;
+    public Text highScoreText;
     void Awake()
     {
         Instance = this;
-        for (int i = 0; i < poolSize; i++)
-        {
-            GameObject obj = Instantiate(prefab[Random.Range(0, prefab.Length)]);
-            obj.SetActive(false);
-            pool.Enqueue(obj);
-        }
     }
+    public void GameOver()
+    {
+        int highScore = PlayerPrefs.GetInt("HighScore",0);
+        if (score > highScore)
+        {
+            highScore = score;
+            PlayerPrefs.SetInt("HighScore",highScore);
+            PlayerPrefs.Save();
+        }
+        gameOverPanel.SetActive(true);
+        finalScoreText.text = "SCORE : " + score;
+        highScoreText.text = "BEST : " + highScore;
 
-    public GameObject SpawnObstacle(Vector3 position)
-    {
-        if (pool.Count > 0)
-        {
-            GameObject obj = pool.Dequeue();
-            obj.transform.position = position;
-            obj.transform.rotation = Quaternion.identity;
-            obj.SetActive(true);
-            return obj;
-        }
-        else
-        {
-            return null;
-        }
+        Time.timeScale = 0f;
     }
-    public void ReturnObstacle(GameObject obj)
+    public void Restart()
     {
-        obj.transform.SetParent(transform);
-        obj.SetActive(false);
-        pool.Enqueue(obj);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
-    
+    public void Menu()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex - 3);
+    }
 }
