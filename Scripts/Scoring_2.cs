@@ -5,19 +5,32 @@ using UnityEngine.UI;
 
 public class Scoring_2 : MonoBehaviour
 {
-    public int coinScore;
+    private int coinScore;
+    private float score;
+    private float displayScore;   
+    public Text coinScoreText;
     public Text scoreText;
-
-    // Start is called before the first frame update
+    private float lastZ;
     void Start()
     {
+        coinScoreText.text = "COIN : 0";
         scoreText.text = "SCORE : 0";
+        lastZ = transform.position.z;
     }
-
-    // Update is called once per frame
     void Update()
     {
+        float step = transform.position.z - lastZ;
+        lastZ = transform.position.z;
 
+        if (step > 0)
+        {
+            score += step * 2f;  //分数系数
+            displayScore = Mathf.Lerp(displayScore,score,0.3f);  //追赶速度
+
+            ScoreManager.Instance.score = Mathf.FloorToInt(displayScore); 
+
+            scoreText.text = "SCORE : " + Mathf.FloorToInt(displayScore);
+        }
     }
     private void OnTriggerEnter(Collider other)
     {
@@ -25,9 +38,9 @@ public class Scoring_2 : MonoBehaviour
         {
             Audiomanager.instance.PlaySfx(2);
             coinScore++;
-            //coinScore = scoreAmount;
-            scoreText.text = "SCORE : " + coinScore;
-            other.gameObject.SetActive(false);
+
+            coinScoreText.text = "COIN : " + coinScore;
+            ObjectPoolManager.Instance.ReturnObstacle(other.gameObject);
         }
     }
 }
