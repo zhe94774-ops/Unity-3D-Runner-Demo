@@ -2,7 +2,7 @@
 
 这是一个基于 Unity 引擎独立开发的 3D 无尽跑酷游戏 Demo
 
-**[实机演示](https://www.bilibili.com/video/BV1UMs66xE2S/)**
+**[实机演示](https://www.bilibili.com/video/BV1jXUvzeEjo/)**
 
 ##  技术
 - **引擎与语言**：Unity 3D / C#
